@@ -1,0 +1,45 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>TachyonPulse Dashboard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/d3-flame-graph@4.1.3/dist/d3-flamegraph.css">
+<style>body{font-family:system-ui;margin:1.5rem}#chart{margin:1rem 0}
+button,select{padding:.4rem .8rem;margin-right:.5rem}table{border-collapse:collapse}
+td,th{border:1px solid #ccc;padding:4px 8px;text-align:left}.warn{color:#a40}</style></head>
+<body>
+<h1>TachyonPulse</h1>
+<p class="warn">SIMULATED DATA MODE. Correlation shown is evidence, not proof of cause.</p>
+<select id="sc"><option>blocking</option><option>cpu</option><option>json</option><option>normal</option></select>
+<button id="load">Load flamegraph</button><button id="live">Start live stream (2s)</button>
+<span id="status"></span>
+<div id="chart"></div>
+<h3>Suspected bottlenecks</h3>
+<table id="sus"><thead><tr><th>Function</th><th>Score</th><th>Confidence</th></tr></thead><tbody></tbody></table>
+<p><a href="/api/demo/report" target="_blank">Open HTML report</a></p>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-flame-graph@4.1.3/dist/d3-flamegraph.min.js"></script>
+<script>
+const chart = flamegraph().width(960);
+let ws = null;
+const sc = () => document.getElementById('sc').value;
+function draw(tree){ d3.select('#chart').datum(tree).call(chart); }
+async function load(){
+  draw(await (await fetch('/api/demo/flamegraph?scenario='+sc())).json());
+  const ev = await (await fetch('/api/demo/evidence?scenario='+sc())).json();
+  const tb = document.querySelector('#sus tbody'); tb.textContent='';
+  ev.suspects.slice(0,8).forEach(s=>{
+    const tr=document.createElement('tr');
+    [s.function,s.score,s.confidence].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
+    tb.appendChild(tr);});
+}
+function live(){
+  if(ws){ws.close();}
+  const proto = location.protocol==='https:'?'wss':'ws';
+  ws = new WebSocket(`${proto}://${location.host}/ws/stream?scenario=${sc()}&interval=2`);
+  const st=document.getElementById('status');
+  ws.onopen=()=>st.textContent=' live';
+  ws.onmessage=e=>{const m=JSON.parse(e.data); draw(m.tree); st.textContent=' live #'+m.seq;};
+  ws.onclose=()=>st.textContent=' disconnected (press Start to reconnect)';
+}
+document.getElementById('load').onclick=load;
+document.getElementById('live').onclick=live;
+load();
+</script></body></html>

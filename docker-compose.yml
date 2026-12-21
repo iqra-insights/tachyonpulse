@@ -1,0 +1,6 @@
+services:
+  dashboard:
+    build: .
+    ports: ["9000:9000"]
+    environment:
+      - TP_TOKEN=${TP_TOKEN:-}

@@ -1,0 +1,5 @@
+main{font-family:system-ui;max-width:1000px;margin:1.5rem auto;padding:0 1rem}
+.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:.6rem 0}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:4px 8px;text-align:left}
+.warn{color:#a40}.err{color:#b00}.alert{background:#fee;padding:.5rem;border-left:4px solid #b00}
+.reg{background:#fee}.small{font-size:.85rem;color:#555}
