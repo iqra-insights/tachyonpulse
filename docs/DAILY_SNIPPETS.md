@@ -1,3 +1,5 @@
+> Historical starter material. The current upgrade, dates, and verification are in README.md, docs/WINDOWS_START_HERE.md and docs/DAILY_PLAN.md. Do not rely on older planned dates or test counts.
+
 # Daily code snippets (all TESTED together in a scratch copy: 49 tests pass, `tsc -b` + `npm run build` pass)
 Use each one ON ITS DAY (see DAILY_PLAN.md). Type or paste it yourself, run the tests, then READ it until you can explain every line
 (viva). Ask your mentor whether AI-written starter code must be disclosed; the assignment letter requires original work.

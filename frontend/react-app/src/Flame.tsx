@@ -14,6 +14,7 @@ export default function Flame({ data, search }: { data: FlameNode | null; search
   }, [data])
 
   useEffect(() => {
+    if (!data || !host.current || !data.value) return
     if (search) chart.current.search(search)
     else chart.current.clear()
   }, [search, data])

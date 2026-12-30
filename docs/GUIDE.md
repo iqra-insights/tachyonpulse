@@ -1,3 +1,5 @@
+> Historical starter material. The current upgrade, dates, and verification are in README.md, docs/WINDOWS_START_HERE.md and docs/DAILY_PLAN.md. Do not rely on older planned dates or test counts.
+
 # TachyonPulse: complete guide (Iqra Siddiqui, Group 28)
 
 ## 1. What you have

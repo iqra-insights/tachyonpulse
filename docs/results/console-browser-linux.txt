@@ -1,0 +1,11 @@
+Completed controlled 45 ms blocking workload.
+Completed controlled 80 ms blocking workload.
+Completed controlled 125 ms blocking workload.
+Completed controlled 60 ms blocking workload.
+Completed controlled 180 ms blocking workload.
+Completed controlled 95 ms blocking workload.
+Completed controlled 55 ms blocking workload.
+Completed controlled 145 ms blocking workload.
+Ingested actual detector records: {'stalls_added': 8, 'requests_added': 16}
+Open http://127.0.0.1:9000/ and select Live capture.
+PASS: demo, empty live, actual capture, real ingestion, live view, request metrics, compact/full stack, flame zoom and search, event filters, CSV export, auto-refresh, mobile page width, no JS errors.

@@ -1,0 +1,47 @@
+[
+  {
+    "start_ts": 1798625317.5525274,
+    "end_ts": 1798625317.6017082,
+    "duration_ms": 49.18,
+    "samples": 13,
+    "top_frame": "workloads.py:blocking_sleep"
+  },
+  {
+    "start_ts": 1798625317.6873064,
+    "end_ts": 1798625317.7381105,
+    "duration_ms": 50.8,
+    "samples": 14,
+    "top_frame": "workloads.py:blocking_sleep"
+  },
+  {
+    "start_ts": 1798625317.8425486,
+    "end_ts": 1798625317.8915272,
+    "duration_ms": 48.98,
+    "samples": 10,
+    "top_frame": "selector_events.py:write"
+  },
+  {
+    "start_ts": 1798625318.0384035,
+    "end_ts": 1798625318.0873795,
+    "duration_ms": 48.98,
+    "samples": 10,
+    "top_frame": "workloads.py:blocking_sleep"
+  },
+  {
+    "start_ts": 1798625318.2159169,
+    "end_ts": 1798625318.263916,
+    "duration_ms": 48.0,
+    "samples": 11,
+    "top_frame": "workloads.py:blocking_sleep"
+  },
+  {
+    "start_ts": 1798625318.328772,
+    "end_ts": 1798625318.3630445,
+    "duration_ms": 34.27,
+    "samples": 6,
+    "top_frame": "selectors.py:select"
+  }
+]
+
+Injected 5 x 50 ms blockers; detector reported 5 matching stalls.
+RESULT: DETECTED

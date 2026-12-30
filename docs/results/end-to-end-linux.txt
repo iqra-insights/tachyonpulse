@@ -1,0 +1,4 @@
+Ingest: {'stalls_added': 5, 'requests_added': 6}
+Repeat: {'stalls_added': 0, 'requests_added': 0}
+Live evidence: 5 stalls; top suspect: workloads.py:blocking_sleep
+PASS: ingest, idempotence, stall table, flamegraph, report and HTML route.

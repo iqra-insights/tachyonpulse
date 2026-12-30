@@ -13,6 +13,8 @@ def demo_profile(scenario: str, seed: int = 1):
 
 
 def demo_stalls(scenario: str = "blocking", n: int = 5) -> list[StallEvent]:
+    if scenario == "normal":
+        return []
     return [StallEvent(1000 + i, 1000.3 + i, 300.0,
                        SimulatedAdapter(scenario, seed=i, start_ts=1000 + i).collect(0.3, 0.01))
             for i in range(n)]

@@ -16,6 +16,8 @@ import subprocess
 import sys
 import time
 import httpx
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from analytics.benchmark import run_load
 
 PORT = 8765
@@ -27,7 +29,7 @@ def start(monitor: bool):
                           "--log-level", "warning"], env=env)
     for _ in range(100):
         try:
-            if httpx.get(f"http://127.0.0.1:{PORT}/health", timeout=0.5).status_code == 200:
+            if httpx.get(f"http://127.0.0.1:{PORT}/health", timeout=0.5, trust_env=False).status_code == 200:
                 return p
         except Exception:
             time.sleep(0.1)
@@ -50,10 +52,14 @@ if __name__ == "__main__":
     ap.add_argument("-c", type=int, default=20)
     ap.add_argument("--out", default="reports/overhead.json")
     a = ap.parse_args()
+    if min(a.repeats, a.n, a.c) < 1:
+        ap.error("repeats, requests and concurrency must be positive")
     runs = {"off": [], "on": []}
     for i in range(a.repeats):          # interleave to reduce drift bias
         for mode in ("off", "on"):
             r = measure(mode == "on", a.n, a.c)
+            if r["errors"]:
+                raise RuntimeError(f"benchmark had {r['errors']} HTTP errors; results invalid")
             runs[mode].append(r)
             print(f"run {i+1} monitor={mode}: {r['throughput_rps']:.0f} rps, p99 {r['p99_ms']:.1f} ms")
     off = [r["throughput_rps"] for r in runs["off"]]
@@ -65,6 +71,6 @@ if __name__ == "__main__":
                "rps_off_stdev": statistics.pstdev(off), "rps_on_stdev": statistics.pstdev(on),
                "throughput_degradation_pct": degr,
                "note": "Target <2% is a goal; compare degradation against run-to-run stdev."}
-    os.makedirs(os.path.dirname(a.out), exist_ok=True)
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     json.dump({"summary": summary, "runs": runs}, open(a.out, "w"), indent=2)
     print(json.dumps(summary, indent=2))

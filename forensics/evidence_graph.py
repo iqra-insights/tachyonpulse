@@ -14,11 +14,13 @@ Score (0..1) = 0.40*self_share + 0.25*consistency + 0.20*contrast + 0.15*request
 IMPORTANT: this is correlation, NOT proof of causation.
 """
 from dataclasses import dataclass, field
+import math
 from forensics.stall_detector import StallEvent
 from profiler.models import StackSample
 
 DEFAULT_IGNORE = ("main", "uvicorn", "asyncio", "<module>", "run_forever", "_run_once",
-                  "run_until_complete", "select", "threading.py", "runners.py", "base_events.py")
+                  "run_until_complete", "select", "threading.py", "runners.py", "base_events.py",
+                  "routing.py", "_tasks.py", "applications.py")
 
 LIMITATIONS = [
     "Correlation is not causation: a function present during stalls may be a victim, not the cause.",
@@ -50,14 +52,24 @@ def _ignored(fn: str, ignore) -> bool:
 
 
 class EvidenceGraph:
-    def __init__(self, ignore=DEFAULT_IGNORE, slow_request_ms: float = 20.0):
+    def __init__(self, ignore=DEFAULT_IGNORE, slow_request_ms: float = 20.0,
+                 weights=(0.40, 0.25, 0.20, 0.15)):
+        """Weights: self-share, consistency, contrast and request overlap."""
+        try:
+            w = tuple(float(x) for x in weights)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("weights must be four finite non-negative numbers") from exc
+        if len(w) != 4 or any(not math.isfinite(x) or x < 0 for x in w) or not any(w):
+            raise ValueError("weights must be four finite non-negative numbers, not all zero")
+        scaled = tuple(x / max(w) for x in w)
+        self.w = tuple(x / sum(scaled) for x in scaled)
         self.ignore, self.slow_request_ms = ignore, slow_request_ms
 
     def analyze(self, stalls: list[StallEvent], requests: list[dict] | None = None,
                 extra_samples: list[StackSample] | None = None,
                 baseline_samples: list[StackSample] | None = None) -> dict:
         requests = requests or []
-        total_ms = sum(s.duration_ms for s in stalls) or 1.0
+        total_ms = sum(s.duration_ms for s in stalls)
         base_presence = self._presence(baseline_samples or [])
         slow = [r for r in requests if r["latency_ms"] >= self.slow_request_ms]
 
@@ -93,12 +105,13 @@ class EvidenceGraph:
         n_stalls = len(stalls) or 1
         suspects = []
         for fn, d in per_fn.items():
-            self_share = d["self_ms"] / total_ms
+            self_share = d["self_ms"] / (total_ms or 1.0)
             consistency = len(d["stalls"]) / n_stalls
             mean_pres = d["pres_sum"] / n_stalls
             contrast = max(0.0, mean_pres - base_presence.get(fn, 0.0))
             req_ratio = (len(d["req"]) / len(slow)) if slow else 0.0
-            score = 0.40 * self_share + 0.25 * consistency + 0.20 * contrast + 0.15 * req_ratio
+            score = (self.w[0] * self_share + self.w[1] * consistency
+                     + self.w[2] * contrast + self.w[3] * req_ratio)
             conf = self._confidence(len(stalls), d["samples"], consistency)
             reasons = [
                 f"Leaf (executing) function for ~{self_share:.0%} of total stalled time.",
@@ -113,7 +126,7 @@ class EvidenceGraph:
             suspects.append(Suspect(fn, score, conf, len(d["stalls"]),
                                     {"self_share": self_share, "consistency": consistency,
                                      "contrast": contrast, "request_overlap": req_ratio}, reasons))
-        suspects.sort(key=lambda s: s.score, reverse=True)
+        suspects.sort(key=lambda s: (-s.score, s.function))
         return {"stall_count": len(stalls), "total_stalled_ms": round(total_ms, 1),
                 "suspects": [s.to_dict() for s in suspects],
                 "graph": self._graph(stalls, suspects[:5]),
@@ -145,6 +158,6 @@ class EvidenceGraph:
         edges = []
         for s in top:
             for i, st in enumerate(stalls):
-                if any(s.function in f for smp in st.stacks for f in smp.frames):
+                if any(s.function == f for smp in st.stacks for f in smp.frames):
                     edges.append({"from": f"fn:{s.function}", "to": f"stall-{i}", "relation": "present_during"})
         return {"nodes": nodes, "edges": edges}

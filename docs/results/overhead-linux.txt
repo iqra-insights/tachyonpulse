@@ -1,0 +1,23 @@
+run 1 monitor=off: 239 rps, p99 279.4 ms
+run 1 monitor=on: 220 rps, p99 292.2 ms
+run 2 monitor=off: 247 rps, p99 243.7 ms
+run 2 monitor=on: 189 rps, p99 408.0 ms
+run 3 monitor=off: 212 rps, p99 345.9 ms
+run 3 monitor=on: 158 rps, p99 473.0 ms
+run 4 monitor=off: 217 rps, p99 296.2 ms
+run 4 monitor=on: 180 rps, p99 439.1 ms
+run 5 monitor=off: 203 rps, p99 288.6 ms
+run 5 monitor=on: 291 rps, p99 228.0 ms
+{
+  "python": "3.12.16",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "repeats": 5,
+  "requests_per_run": 1000,
+  "concurrency": 20,
+  "rps_off_mean": 223.57491118968227,
+  "rps_on_mean": 207.5772262528787,
+  "rps_off_stdev": 16.72819480022425,
+  "rps_on_stdev": 46.48000221968916,
+  "throughput_degradation_pct": 7.155402568059638,
+  "note": "Target <2% is a goal; compare degradation against run-to-run stdev."
+}

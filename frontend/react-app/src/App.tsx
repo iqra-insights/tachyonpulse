@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import Flame from './Flame'
 import * as api from './api'
-import type { DiffRow, Evidence, FlameNode, SnapshotRow } from './types'
+import type { DiffRow, Evidence, FlameNode, SnapshotRow, StallRow } from './types'
 import './App.css'
 
 const SCENARIOS = ['blocking', 'cpu', 'json', 'normal', 'live']
 
 export default function App() {
   const [scenario, setScenario] = useState('blocking')
+  const [stalls, setStalls] = useState<StallRow[]>([])
   const [tree, setTree] = useState<FlameNode | null>(null)
   const [evidence, setEvidence] = useState<Evidence | null>(null)
   const [search, setSearch] = useState('')
@@ -23,6 +24,7 @@ export default function App() {
       setError('')
       const [t, e] = await Promise.all([api.getFlame(scenario), api.getEvidence(scenario)])
       setTree(t); setEvidence(e)
+      setStalls(scenario === "live" ? await api.getLiveStalls() : [])
     } catch (err) { setError(String(err)) }
   }, [scenario])
 
@@ -58,8 +60,9 @@ export default function App() {
         <input placeholder="search function..." value={search} onChange={(e) => setSearch(e.target.value)} />
         <button onClick={() => setLive(!live)}>{live ? 'Stop live' : 'Start live (2s)'}</button>
         <span>{state}</span>
+        <button onClick={() => void load()}>Refresh data</button>
         <button onClick={save}>Save snapshot</button>
-        <a href="/api/demo/report" target="_blank" rel="noreferrer">HTML report</a>
+        <a href={scenario === "live" ? "/api/live/report" : `/api/demo/report?scenario=${scenario}`} target="_blank" rel="noreferrer">HTML report</a>
       </div>
       <Flame data={tree} search={search} />
 
@@ -70,6 +73,16 @@ export default function App() {
             <td>{s.reasons[0]}</td></tr>))}</tbody></table>
       <ul className="small">{evidence?.limitations.map((l) => <li key={l}>{l}</li>)}</ul>
 
+      {scenario === 'live' && (
+        <>
+          <h3>Detected stalls (live)</h3>
+          {!stalls.length && <p>No stalls ingested. Run the simulator and feed_backend.py, then refresh.</p>}
+          <table><thead><tr><th>Duration (ms)</th><th>Samples</th><th>Top frame</th></tr></thead>
+            <tbody>{stalls.slice(-10).reverse().map((s) => (
+              <tr key={s.start_ts}><td>{s.duration_ms.toFixed(1)}</td><td>{s.samples}</td><td>{s.top_frame}</td></tr>
+            ))}</tbody></table>
+        </>
+      )}
       <h3>Snapshots and comparison</h3>
       <div className="row">
         <select onChange={(e) => setPick({ ...pick, a: Number(e.target.value) })} defaultValue="">

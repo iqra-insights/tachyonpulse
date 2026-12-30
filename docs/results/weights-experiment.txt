@@ -1,0 +1,24 @@
+
+== scenario: blocking
+  default                weights=(0.4, 0.25, 0.2, 0.15)
+      top3: time.sleep (0.71), app.blocking (0.403), workloads.blocking_sleep (0.403)
+  self_share_only        weights=(1, 0, 0, 0)
+      top3: time.sleep (0.767), app.blocking (0.0), workloads.blocking_sleep (0.0)
+  contrast_and_requests  weights=(0.1, 0.1, 0.4, 0.4)
+      top3: time.sleep (0.483), app.blocking (0.407), workloads.blocking_sleep (0.407)
+
+== scenario: cpu
+  default                weights=(0.4, 0.25, 0.2, 0.15)
+      top3: workloads.cpu_burn (0.71), app.cpu (0.403)
+  self_share_only        weights=(1, 0, 0, 0)
+      top3: workloads.cpu_burn (0.767), app.cpu (0.0)
+  contrast_and_requests  weights=(0.1, 0.1, 0.4, 0.4)
+      top3: workloads.cpu_burn (0.483), app.cpu (0.407)
+
+== scenario: json
+  default                weights=(0.4, 0.25, 0.2, 0.15)
+      top3: json.loads (0.71), app.json_blocker (0.403), workloads.parse_big_json_like (0.403)
+  self_share_only        weights=(1, 0, 0, 0)
+      top3: json.loads (0.767), app.json_blocker (0.0), workloads.parse_big_json_like (0.0)
+  contrast_and_requests  weights=(0.1, 0.1, 0.4, 0.4)
+      top3: json.loads (0.483), app.json_blocker (0.407), workloads.parse_big_json_like (0.407)

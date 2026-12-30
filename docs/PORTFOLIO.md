@@ -1,3 +1,5 @@
+> Historical starter material. The current upgrade, dates, and verification are in README.md, docs/WINDOWS_START_HERE.md and docs/DAILY_PLAN.md. Do not rely on older planned dates or test counts.
+
 # Portfolio kit: use ONLY true statements; fill [brackets] with YOUR measured numbers
 GitHub polish: pin the repo; topics `python fastapi asyncio observability profiling react typescript sqlite`; screenshot in README; CI badge green; honest limitations section; commit messages `feat:`/`fix:`/`test:`/`docs:`.
 

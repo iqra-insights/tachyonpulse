@@ -10,3 +10,6 @@ reports/*.html
 *.db
 frontend/react-app/node_modules/
 frontend/react-app/dist/
+
+reports/hung/
+*.sqlite3

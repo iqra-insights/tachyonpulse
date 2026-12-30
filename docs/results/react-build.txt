@@ -1,0 +1,14 @@
+
+> react-app@0.0.0 build
+> tsc -b && vite build
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 52 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.39 kB │ gzip:  0.27 kB
+dist/assets/index-DIuIBXda.css    0.99 kB │ gzip:  0.49 kB
+dist/assets/index-CvRHzSWu.js   289.69 kB │ gzip: 92.54 kB
+
+✓ built in 454ms

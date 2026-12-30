@@ -8,6 +8,9 @@ endpoints (header X-API-Key) and TP_TOKEN for the WebSocket (?token=). Never com
 Run:  uvicorn backend.main:app --port 9000
 """
 import asyncio
+import json
+import math
+import re
 import os
 import secrets
 from pathlib import Path
@@ -116,11 +119,12 @@ def evidence(scenario: str = "blocking"):
 
 
 @app.get("/api/demo/report", response_class=HTMLResponse)
-def report_html():
-    ev = EvidenceGraph().analyze(demo_stalls("blocking"))
-    rep = build_report(ev, summarize([10, 12, 11, 300, 14, 13]),
-                       diff_profiles(demo_profile("normal"), demo_profile("blocking")),
-                       {"mode": "SIMULATED DATA", "scenario": "blocking"})
+def report_html(scenario: str = "blocking"):
+    scenario = _scenario(scenario)
+    ev = EvidenceGraph().analyze(demo_stalls(scenario))
+    rep = build_report(ev, summarize([]),
+                       diff_profiles(demo_profile("normal"), demo_profile(scenario)),
+                       {"mode": "SIMULATED DATA", "scenario": scenario})
     return render_html(rep)
 
 
@@ -147,9 +151,110 @@ def live_evidence():
 def live_report():
     stalls, requests = _live()
     ev = EvidenceGraph().analyze(stalls, requests)
-    lat = [r["latency_ms"] for r in requests] or [0.0]
+    lat = [r["latency_ms"] for r in requests]
     rep = build_report(ev, summarize(lat), [], {"mode": "LIVE (ingested)", "stalls": len(stalls)})
     return render_html(rep)
+
+
+@app.get("/api/live/stalls")
+def live_stalls():
+    stalls, _ = _live()
+    return [s.to_dict() for s in stalls][-100:]
+
+
+# ---------- unified, read-only console data ----------
+def _saved_benchmark():
+    """Read a known benchmark artifact, never an arbitrary client-specified path."""
+    candidates = (ROOT / "reports" / "overhead.json",
+                  ROOT / "docs" / "results" / "overhead-windows.json",
+                  ROOT / "docs" / "results" / "overhead-linux.json")
+    keys = ("rps_off_mean", "rps_on_mean", "rps_off_stdev", "rps_on_stdev",
+            "throughput_degradation_pct")
+    for path in candidates:
+        try:
+            if path.is_symlink() or path.stat().st_size > 2_000_000:
+                continue
+            summary = json.loads(path.read_text(encoding="utf-8"))["summary"]
+            values = {k: float(summary[k]) for k in keys}
+            if (not all(math.isfinite(v) for v in values.values()) or
+                    any(values[k] < 0 for k in keys[:-1]) or values["rps_off_mean"] <= 0):
+                continue
+            return {**values, **{k: str(summary.get(k, "?"))[:120]
+                                for k in ("python", "platform", "repeats", "requests_per_run", "concurrency")},
+                    "artifact": str(path.relative_to(ROOT)).replace(chr(92), "/")}
+        except (OSError, ValueError, KeyError, TypeError, OverflowError):
+            continue
+    return None
+
+
+@app.get("/api/console")
+def console_data(source: str = "blocking"):
+    """A single consistent observation source for the dashboard.
+
+    Live counts are bounded by the existing database retention/read windows.
+    Simulated request latencies are deliberately not fabricated.
+    """
+    if source == "live":
+        stalls, requests = _live()
+        profile = samples_to_folded([sample for stall in stalls for sample in stall.stacks])
+        kind = "ingested"
+    else:
+        source = _scenario(source)
+        stalls, requests = demo_stalls(source), []
+        profile = (samples_to_folded([sample for stall in stalls for sample in stall.stacks])
+                   if stalls else demo_profile(source))
+        kind = "simulated"
+    return {
+        "source": source, "kind": kind,
+        "stalls": [stall.to_dict() for stall in stalls],
+        "requests": requests,
+        "latency": summarize([r["latency_ms"] for r in requests]),
+        "tree": folded_to_tree(profile),
+        "evidence": EvidenceGraph().analyze(stalls, requests),
+        "benchmark": _saved_benchmark(),
+    }
+
+
+# ---------- saved hung-process snapshots (read-only) ----------
+_SAFE_NAME = re.compile(r"^[A-Za-z0-9_.-]+\.json$")
+
+
+def _hung_dir() -> Path:
+    return Path(os.getenv("TP_HUNG_DIR", str(ROOT / "reports" / "hung")))
+
+
+def _read_hung(name: str) -> dict:
+    if not _SAFE_NAME.fullmatch(name):
+        raise HTTPException(400, "bad snapshot name")
+    directory = _hung_dir().resolve()
+    p = directory / name
+    if p.is_symlink() or p.resolve().parent != directory or not p.is_file():
+        raise HTTPException(404, "snapshot not found")
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+        if not isinstance(data, dict) or not isinstance(data.get("threads"), list):
+            raise ValueError("invalid snapshot")
+        return data
+    except (ValueError, OSError):
+        raise HTTPException(422, "invalid snapshot")
+
+
+@app.get("/api/hung")
+def hung_list():
+    out = []
+    for p in sorted(_hung_dir().glob("*.json"), reverse=True)[:50]:
+        try:
+            j = _read_hung(p.name)
+        except HTTPException:
+            continue
+        out.append({"name": p.name, "ts": j.get("ts"), "reason": j.get("reason"),
+                    "threads": len(j["threads"])})
+    return out
+
+
+@app.get("/api/hung/{name}")
+def hung_get(name: str):
+    return _read_hung(name)
 
 
 # ---------- snapshots ----------

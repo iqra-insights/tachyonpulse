@@ -1,0 +1,12 @@
+# Viva preparation — practice in your own words
+
+1. **What is an event loop?** A scheduler running coroutines on one thread. At an await point, other tasks may use that thread. Blocking the thread prevents other coroutines and timers from running.
+2. **time.sleep vs asyncio.sleep?** time.sleep blocks the current thread; asyncio.sleep suspends a coroutine and lets other tasks progress. In an async endpoint, use non-blocking I/O or appropriately offload blocking work.
+3. **How does the monitor detect stalls?** A coroutine updates a heartbeat; a watchdog in a separate thread checks lateness using a monotonic clock. It captures samples of the loop thread during the delay using sys._current_frames, then records elapsed duration when the heartbeat resumes.
+4. **Why a separate thread and what are the limits?** Another coroutine on the blocked loop cannot observe the freeze. A watchdog can run when the blocking function releases the GIL, but OS scheduling and a GIL-holding extension can delay it. It cannot attach to an arbitrary process, and delay estimates are not exact.
+5. **How does EvidenceGraph work?** Default score: .40 self-share + .25 consistency + .20 contrast + .15 overlap with slow requests. These are normalized, configurable heuristic weights; presence in a stack is not proof of cause. Framework filtering reduces some noisy ancestors but can also hide real framework costs.
+6. **Sampling vs tracing?** A sampling profiler observes periodic stacks; tracing collects events for calls/returns. Sampling can miss short functions but often generates less instrumentation data. This project measures its own in-process monitor, not the external Tachyon sampler.
+7. **How was overhead measured?** Interleaved monitor off/on runs, same /normal workload, 1,000 measured requests, concurrency 20, five pairs. Compare average requests/sec, standard deviation, errors and relative degradation. The reference 7.16% estimate is within observed variation and does not establish <2%. Repeat locally.
+8. **What is your individual contribution?** Describe your own verified Git commits, parser tests and any changes you personally run and explain. The upgrade package is AI-assisted; disclose assistance according to Infotact requirements. Do not claim that you independently authored or benchmarked every module.
+
+Practice: Explain the difference between a demo scenario and live ingested detector events, why SQLite has a unique key, and how the hung-snapshot path validation works.

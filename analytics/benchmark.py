@@ -3,6 +3,7 @@ import argparse
 import asyncio
 import json
 import time
+from urllib.parse import urlsplit
 import httpx
 from analytics.latency import summarize
 
@@ -11,7 +12,7 @@ async def run_load(url: str, n: int = 500, concurrency: int = 20, warmup: int = 
     sem = asyncio.Semaphore(concurrency)
     lat: list[float] = []
     errors = 0
-    async with httpx.AsyncClient(timeout=30) as client:
+    async with httpx.AsyncClient(timeout=30, trust_env=urlsplit(url).hostname not in {"127.0.0.1", "localhost", "::1"}) as client:
         for _ in range(warmup):
             await client.get(url)
 

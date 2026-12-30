@@ -1,9 +1,18 @@
-# Architecture (v1)
-Target app (FastAPI/asyncio) -> [StallDetector: heartbeat task + watchdog thread] -> StallEvent(+stack samples)
-Profiler adapters (Simulated | InProcess | Tachyon) -> StackSample / folded profile
-Request log (middleware) + StallEvents + samples -> EvidenceGraph -> ranked suspects (score parts, confidence, reasons, limitations)
-Two folded profiles -> analytics.regression -> differential result
-Planned: backend WebSocket streaming -> React + d3-flame-graph dashboard -> HTML/JSON report.
+# Architecture
 
-Interfaces: `StackSample(ts, frames root->leaf, thread, task)`, `StallEvent(start_ts, end_ts, duration_ms, stacks)`,
-`FoldedProfile(stacks: "a;b;c" -> count)`. Teammates' modules (PID wrapper, dashboard) should emit/consume these.
+```mermaid
+flowchart LR
+  A[FastAPI workload simulator] --> B[Heartbeat task]
+  B --> C[Watchdog thread]
+  C --> D[Stall events and stack samples]
+  A --> E[Request latency log]
+  D --> F[Validated ingest API]
+  E --> F
+  F --> G[(SQLite)]
+  G --> H[EvidenceGraph]
+  G --> I[Flame graph and snapshot diff]
+  H --> J[Dashboard and HTML report]
+  I --> J
+```
+
+The heartbeat runs on the event loop. A watchdog thread detects late beats, samples the event-loop thread, and closes an event when the beat resumes. The simulator records request latencies. The feed script serializes events and request records into FastAPI; SQLite deduplicates records. EvidenceGraph scores sampled functions and displays caveats. The original React application is optional; the local HTML dashboard works without CDN or Node. The Tachyon adapter is an unverified external-attach path.

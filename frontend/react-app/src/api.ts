@@ -1,4 +1,4 @@
-import type { DiffRow, Evidence, FlameNode, SnapshotRow } from './types'
+import type { DiffRow, Evidence, FlameNode, SnapshotRow, StallRow } from './types'
 
 async function j<T>(url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url, init)
@@ -31,3 +31,5 @@ export function openStream(scenario: string, onTree: (t: FlameNode, seq: number)
   connect()
   return () => { stopped = true; window.clearTimeout(retry); ws?.close(); onState('stopped') }
 }
+
+export const getLiveStalls = () => j<StallRow[]>("/api/live/stalls")

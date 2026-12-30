@@ -1,0 +1,3 @@
+Ingest for screenshot: {'stalls_added': 5, 'requests_added': 6}
+Offline dashboard source selection and live report link passed.
+PASS: React demo and live view with test detector data, live report link; no page errors.
