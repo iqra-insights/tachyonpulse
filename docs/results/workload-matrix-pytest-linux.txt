@@ -1,0 +1,8 @@
+Development-environment verification (Linux, Python 3.12.16)
+Command: python -m pytest -q
+Result: 65 passed, 2 warnings in 6.26s.
+Warnings: pytest CallSpec2 deprecation in anyio; Starlette HTTPX TestClient deprecation.
+Runtime comparison: 20 HTTP workload requests; 13 detected stalls (1 unmatched).
+Actual backend ingestion returned 13 stalls_added and 20 requests_added.
+Source: execution of this project in the assistant's Linux development environment.
+Windows results are separate and must be measured on the user's machine.

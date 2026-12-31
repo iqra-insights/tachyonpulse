@@ -1,0 +1,168 @@
+{
+  "measured_at_utc": "2026-12-31T17:17:30.675005+00:00",
+  "system": "Windows",
+  "os_release": "11",
+  "python": "3.13.9",
+  "threshold_ms": 20,
+  "repeats_per_case": 4,
+  "mode": "Measured local in-process detector; sequential controlled workload",
+  "total_workload_requests": 20,
+  "detector_stalls": 28,
+  "unmatched_stalls": 1,
+  "cases": {
+    "normal": {
+      "path": "/normal",
+      "parameters": {},
+      "requests": 4,
+      "requests_overlapping_stalls": 0,
+      "overlapping_stalls": 0,
+      "total_overlapping_stall_ms": 0,
+      "latency_mean_ms": 17.627,
+      "latency_p50_ms": 18.172,
+      "latency_p95_ms": 20.73,
+      "latencies_ms": [
+        16.912,
+        13.205,
+        19.431,
+        20.959
+      ],
+      "stall_durations_ms": [],
+      "sampled_last_frames": []
+    },
+    "blocking": {
+      "path": "/blocking",
+      "parameters": {
+        "ms": 80
+      },
+      "requests": 4,
+      "requests_overlapping_stalls": 4,
+      "overlapping_stalls": 4,
+      "total_overlapping_stall_ms": 317.849,
+      "latency_mean_ms": 82.309,
+      "latency_p50_ms": 82.279,
+      "latency_p95_ms": 83.357,
+      "latencies_ms": [
+        83.38,
+        81.326,
+        81.3,
+        83.231
+      ],
+      "stall_durations_ms": [
+        78.785,
+        76.579,
+        78.49,
+        83.996
+      ],
+      "sampled_last_frames": [
+        "windows_events.py:send",
+        "workloads.py:blocking_sleep"
+      ]
+    },
+    "cpu": {
+      "path": "/cpu",
+      "parameters": {
+        "iterations": 1500000
+      },
+      "requests": 4,
+      "requests_overlapping_stalls": 4,
+      "overlapping_stalls": 5,
+      "total_overlapping_stall_ms": 2202.43,
+      "latency_mean_ms": 530.858,
+      "latency_p50_ms": 511.332,
+      "latency_p95_ms": 644.252,
+      "latencies_ms": [
+        506.57,
+        666.867,
+        433.899,
+        516.094
+      ],
+      "stall_durations_ms": [
+        92.274,
+        501.853,
+        662.287,
+        432.133,
+        513.883
+      ],
+      "sampled_last_frames": [
+        "windows_events.py:_poll",
+        "windows_events.py:send",
+        "workloads.py:cpu_burn"
+      ]
+    },
+    "cpu_threaded": {
+      "path": "/cpu-threaded",
+      "parameters": {
+        "iterations": 1500000
+      },
+      "requests": 4,
+      "requests_overlapping_stalls": 4,
+      "overlapping_stalls": 14,
+      "total_overlapping_stall_ms": 573.549,
+      "latency_mean_ms": 535.592,
+      "latency_p50_ms": 546.502,
+      "latency_p95_ms": 585.828,
+      "latencies_ms": [
+        461.991,
+        587.371,
+        515.921,
+        577.083
+      ],
+      "stall_durations_ms": [
+        41.685,
+        25.329,
+        64.998,
+        23.221,
+        39.198,
+        76.259,
+        39.061,
+        20.679,
+        39.553,
+        26.642,
+        62.113,
+        43.857,
+        35.329,
+        35.626
+      ],
+      "sampled_last_frames": [
+        "windows_events.py:_poll"
+      ]
+    },
+    "json": {
+      "path": "/json",
+      "parameters": {
+        "n": 60000
+      },
+      "requests": 4,
+      "requests_overlapping_stalls": 4,
+      "overlapping_stalls": 4,
+      "total_overlapping_stall_ms": 1011.284,
+      "latency_mean_ms": 255.962,
+      "latency_p50_ms": 259.585,
+      "latency_p95_ms": 293.112,
+      "latencies_ms": [
+        272.763,
+        207.977,
+        296.703,
+        246.407
+      ],
+      "stall_durations_ms": [
+        268.12,
+        203.207,
+        293.804,
+        246.153
+      ],
+      "sampled_last_frames": [
+        "decoder.py:raw_decode",
+        "encoder.py:iterencode",
+        "workloads.py:parse_big_json_like"
+      ]
+    }
+  },
+  "limitations": [
+    "Middleware latency uses wall-clock time; excludes client/network overhead.",
+    "Overlap is correlation, not proof of the root cause.",
+    "One stall can overlap multiple requests; per-case counts are not necessarily additive.",
+    "Small samples and scheduler/GIL noise limit percentile and threading conclusions.",
+    "This is an in-process experiment, not external PID attachment or production validation."
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "measured_at_utc": "2026-12-31T17:05:31.985799+00:00",
+  "system": "Linux",
+  "os_release": "6.18.64",
+  "python": "3.12.16",
+  "threshold_ms": 20,
+  "repeats_per_case": 4,
+  "mode": "Measured local in-process detector; sequential controlled workload",
+  "total_workload_requests": 20,
+  "detector_stalls": 13,
+  "unmatched_stalls": 1,
+  "cases": {
+    "normal": {
+      "path": "/normal",
+      "parameters": {},
+      "requests": 4,
+      "requests_overlapping_stalls": 0,
+      "overlapping_stalls": 0,
+      "total_overlapping_stall_ms": 0,
+      "latency_mean_ms": 11.352,
+      "latency_p50_ms": 11.449,
+      "latency_p95_ms": 12.518,
+      "latencies_ms": [
+        11.912,
+        10.985,
+        9.884,
+        12.625
+      ],
+      "stall_durations_ms": [],
+      "sampled_last_frames": []
+    },
+    "blocking": {
+      "path": "/blocking",
+      "parameters": {
+        "ms": 80
+      },
+      "requests": 4,
+      "requests_overlapping_stalls": 4,
+      "overlapping_stalls": 4,
+      "total_overlapping_stall_ms": 312.468,
+      "latency_mean_ms": 81.926,
+      "latency_p50_ms": 81.166,
+      "latency_p95_ms": 84.121,
+      "latencies_ms": [
+        84.628,
+        80.744,
+        81.087,
+        81.246
+      ],
+      "stall_durations_ms": [
+        81.024,
+        75.62,
+        75.867,
+        79.957
+      ],
+      "sampled_last_frames": [
+        "workloads.py:blocking_sleep"
+      ]
+    },
+    "cpu": {
+      "path": "/cpu",
+      "parameters": {
+        "iterations": 1500000
+      },
+      "requests": 4,
+      "requests_overlapping_stalls": 4,
+      "overlapping_stalls": 4,
+      "total_overlapping_stall_ms": 527.47,
+      "latency_mean_ms": 135.725,
+      "latency_p50_ms": 136.064,
+      "latency_p95_ms": 150.694,
+      "latencies_ms": [
+        117.955,
+        133.464,
+        138.663,
+        152.817
+      ],
+      "stall_durations_ms": [
+        114.02,
+        131.498,
+        133.903,
+        148.049
+      ],
+      "sampled_last_frames": [
+        "runners.py:run",
+        "workloads.py:cpu_burn"
+      ]
+    },
+    "cpu_threaded": {
+      "path": "/cpu-threaded",
+      "parameters": {
+        "iterations": 1500000
+      },
+      "requests": 4,
+      "requests_overlapping_stalls": 0,
+      "overlapping_stalls": 0,
+      "total_overlapping_stall_ms": 0,
+      "latency_mean_ms": 161.986,
+      "latency_p50_ms": 160.41,
+      "latency_p95_ms": 195.906,
+      "latencies_ms": [
+        199.201,
+        143.588,
+        177.232,
+        127.923
+      ],
+      "stall_durations_ms": [],
+      "sampled_last_frames": []
+    },
+    "json": {
+      "path": "/json",
+      "parameters": {
+        "n": 60000
+      },
+      "requests": 4,
+      "requests_overlapping_stalls": 4,
+      "overlapping_stalls": 4,
+      "total_overlapping_stall_ms": 719.646,
+      "latency_mean_ms": 183.549,
+      "latency_p50_ms": 141.983,
+      "latency_p95_ms": 342.853,
+      "latencies_ms": [
+        375.408,
+        125.589,
+        74.822,
+        158.377
+      ],
+      "stall_durations_ms": [
+        373.572,
+        120.29,
+        69.091,
+        156.693
+      ],
+      "sampled_last_frames": [
+        "decoder.py:raw_decode",
+        "encoder.py:iterencode",
+        "workloads.py:parse_big_json_like"
+      ]
+    }
+  },
+  "limitations": [
+    "Middleware latency uses wall-clock time; excludes client/network overhead.",
+    "Overlap is correlation, not proof of the root cause.",
+    "One stall can overlap multiple requests; per-case counts are not necessarily additive.",
+    "Small samples and scheduler/GIL noise limit percentile and threading conclusions.",
+    "This is an in-process experiment, not external PID attachment or production validation."
+  ],
+  "ingest": {
+    "stalls_added": 13,
+    "requests_added": 20
+  }
+}
