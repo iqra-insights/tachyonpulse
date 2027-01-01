@@ -1,0 +1,107 @@
+{
+  "measured_at_utc": "2027-01-01T10:24:06.473802+00:00",
+  "system": "Windows",
+  "os_release": "11",
+  "python": "3.13.9",
+  "repeats": 7,
+  "mode": "Synthetic microbenchmark of flamegraph tree construction",
+  "cases": {
+    "small": {
+      "unique_stacks": 32,
+      "sample_weight_total": 122,
+      "tree_equal": true,
+      "iterations_per_repeat": 100,
+      "reference_ms": [
+        0.406804,
+        0.429757,
+        0.399863,
+        0.169394,
+        0.178936,
+        0.196361,
+        0.19697
+      ],
+      "optimized_ms": [
+        0.251839,
+        0.252566,
+        0.216661,
+        0.136911,
+        0.115881,
+        0.113756,
+        0.113844
+      ],
+      "reference_median_ms": 0.19697,
+      "optimized_median_ms": 0.136911,
+      "reference_stdev_ms": 0.12190427316663562,
+      "optimized_stdev_ms": 0.06584564278530147,
+      "speedup_ratio": 1.4386718379092986,
+      "time_reduction_pct": 30.491445397776307
+    },
+    "mixed": {
+      "unique_stacks": 4000,
+      "sample_weight_total": 15994,
+      "tree_equal": true,
+      "iterations_per_repeat": 1,
+      "reference_ms": [
+        50.9688,
+        45.8842,
+        71.7987,
+        69.9018,
+        56.833,
+        54.4145,
+        47.81
+      ],
+      "optimized_ms": [
+        19.9889,
+        16.6001,
+        29.3469,
+        27.3791,
+        16.9705,
+        16.6243,
+        18.4965
+      ],
+      "reference_median_ms": 54.4145,
+      "optimized_median_ms": 18.4965,
+      "reference_stdev_ms": 10.29795715966914,
+      "optimized_stdev_ms": 5.354645843786585,
+      "speedup_ratio": 2.9418808963858023,
+      "time_reduction_pct": 66.00814121236067
+    },
+    "wide": {
+      "unique_stacks": 4000,
+      "sample_weight_total": 15994,
+      "tree_equal": true,
+      "iterations_per_repeat": 1,
+      "reference_ms": [
+        910.7495,
+        809.0998,
+        887.0836,
+        1113.1428,
+        813.0789,
+        795.1884,
+        947.0986
+      ],
+      "optimized_ms": [
+        15.4129,
+        13.3756,
+        24.4068,
+        19.9226,
+        15.0264,
+        21.6105,
+        17.2056
+      ],
+      "reference_median_ms": 887.0836,
+      "optimized_median_ms": 17.2056,
+      "reference_stdev_ms": 111.54068962012413,
+      "optimized_stdev_ms": 3.9832765085207593,
+      "speedup_ratio": 51.557841632956716,
+      "time_reduction_pct": 98.06043083199825
+    }
+  },
+  "limitations": [
+    "Identical input and equal output; no HTTP requests or actual profiler sampling timed.",
+    "Wide fan-out specifically stresses sibling lookup; real profiles may be narrower.",
+    "Temporary dictionary indexes increase construction-time memory; memory not measured.",
+    "Timing varies by machine, Python version, scheduler, and allocation/GC effects.",
+    "Do not interpret these values as overall profiler overhead or production throughput."
+  ]
+}

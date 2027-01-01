@@ -1,0 +1,8 @@
+Development-environment verification, 1 January 2027 (Linux)
+Command: python -m pytest -q
+71 passed, 2 warnings in 6.04s.
+Warnings: pytest CallSpec2 deprecation in anyio and Starlette HTTPX TestClient deprecation.
+Benchmark: 7 repeats, 4,000 unique stacks in mixed and wide cases.
+Tree equality verified in all three cases.
+See flamegraph-benchmark-linux.json for measured timings and limitations.
+Windows verification is a separate run.
